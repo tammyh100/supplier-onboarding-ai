@@ -2,7 +2,7 @@
 - Without a system prompt, Claude treated an expired cert (2026-11-30) as a future renewal. It doesn't know today's date.
 - Adding today's date + explicit rules flagged it as expired/high risk and blocked approval.
 - The "say so instead of guessing" rule produced an Open questions section, so the guardrail worked.
-- In production: calculate expiry in code (as my agent does); use the prompt for judgment and tone.
+- In production: calculate expiry in code (as my project does); use the prompt for judgment and tone.
 
 ## 2026-12-11: Multi-turn conversations
 - The API is stateless: "memory" is the message history my code resends each turn.
@@ -62,7 +62,7 @@
   call resends the whole conversation, so cost increases with each turn.
 - Getting stuck: Claude can get stuck in a loop, for example retrying a tool
   that keeps returning an error, and never reach an answer.
-- Runaway actions: my agent only validates information and drafts emails for
+- Runaway actions: my project only validates information and drafts emails for
   a human to approve. If a future version could take actions like sending
   emails, no limit could mean a supplier gets spammed with endless emails.
 - Warning sign: hitting the cap means something is wrong with the processing,
@@ -82,7 +82,7 @@
   right numbers shows up in use: how often reviewers dismiss alerts, and
   whether any certificates expire unnoticed.
 
-  ## 2026-12-19: Agents vs workflows (applied to my project)
+## 2026-12-19: Agents vs workflows (applied to my project)
 - Workflow: code fixes the steps and an LLM handles parts of them. Agent: the
   LLM decides what to do next and which tools to use, looping until done.
 - My project is a workflow, not an agent. It's prompt chaining with gates
