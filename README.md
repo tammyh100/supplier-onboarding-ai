@@ -114,6 +114,33 @@ Every finding maps to one defined response:
 Design choice: one consolidated request email per supplier instead of one per
 problem, so the supplier gets a single clear list.
 
+#### Why a workflow, not an agent
+This is deliberately a fixed workflow: code decides the steps, and Claude
+handles only one of them (extraction). In practice it's:
+
+- **Prompt chaining with gates:** extract → check → draft → reviewer decides.
+  Each step's output feeds the next, and gates stop bad data from flowing
+  downstream (low-confidence values, schema failures and values not found on
+  the cited line go to a person).
+- **Routing in code:** each finding maps to one defined response (see the
+  table above). Rules make routing predictable and auditable, which matters
+  more here than handling unexpected inputs.
+
+**Why not an agent:** compliance review needs the same steps every time,
+decisions that can be traced, and a person approving everything. Letting a
+model choose the next step would add risk without adding value.
+
+**Where an agent would earn its place:** handling free-text supplier replies
+("COI attached, W-9 next week, and our legal name changed"), where the path
+genuinely varies. Even then it would run with a turn limit and a reviewer
+approving every action.
+
+**Other patterns that would fit:**
+- **Parallelization:** the ~4 document extractions per supplier are
+  independent, so running them in parallel would cut latency to roughly one call.
+- **Evaluator-optimizer:** an LLM judge could check email tone and request a
+  rewrite (capped at two tries) before the reviewer sees the draft.
+
 ### 5. Evals
 Answer key: written by hand in
 [`scripts/generate_data.py`](scripts/generate_data.py) (each supplier's
