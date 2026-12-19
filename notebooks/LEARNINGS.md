@@ -22,40 +22,42 @@
 - My agent has three outcomes: ready_for_agreement → action_needed → escalated. A graded response, not pass/fail.
 - The evals use a fixed review date (2026-12-07), so expiry checks are reproducible. That's the fix for the "model doesn't know today's date" problem.
 
-## 2026-12-13: Prompt Evaluation (applied to my agent)
-- Prompt evals test the agent before launch: the tuned set shows it works, and the held-out set shows it generalizes to new formats and contradictions.
+## 2026-12-13: Prompt Evaluation (applied to my project)
+- Prompt evals test the system before launch: the tuned set shows it works, and the held-out set shows it generalizes to new formats and contradictions.
 - Drift happens after launch and can't be prevented, only detected. Watch reviewer edit/discard rates and low-confidence rates, then turn new failures into eval cases and rerun old ones to catch regressions.
   
-## 2026-12-13: A typical eval workflow (applied to my agent)
+## 2026-12-13: A typical eval workflow (applied to my project)
 - The course's eval workflow uses Claude to score Claude's responses on a made-up eval dataset. That's model-based grading ("LLM-as-a-judge").
 - My repo only uses code-based grading: exact matching against the answer key (statuses, findings, extracted values) and an automatic checklist for emails.
 - Code grading fits anything with a right answer (dates, names, statuses): cheap, fast and consistent. Model grading fits qualities that need judgment (tone, clarity, helpfulness).
 - Gap in my evals: my CHANGELOG notes the email checklist checks facts and format, not tone. A model-based judge could score whether follow-up emails are clear, polite and easy for a supplier to act on.
 - Caveat: an LLM judge can be wrong or inconsistent too, so I'd spot-check its scores against my own judgment before trusting it.
 
-## 2026-12-13: Generating test datasets (applied to my agent)
+## 2026-12-13: Generating test datasets (applied to my project)
 - My agent requests specific documents, so input types are fairly controlled. Hand-written test cases based on real experience (Fair Trade onboarding) give the most realistic coverage.
 - Claude can generate test data cheaply and is useful for variation I might not think of: different templates, date/number formats, name variations, wrong or partial documents, boundary dates, adversarial text.
-- Risk of hand-writing: if I write cases while knowing my rules, I'll write ones the agent passes. Held-out cases should be written without looking at the code.
-- Plan for my held-out set: hand-write 6–8 key scenarios and their expected answers (never let Claude write the answer key), use Claude to generate variations, and include a few unexpected cases to test that the agent escalates instead of guessing.
+- Risk of hand-writing: if I write cases while knowing my rules, I'll write ones the system passes. Held-out cases should be written without looking at the code.
+- Plan for my held-out set: hand-write 6–8 key scenarios and their expected answers (never let Claude write the answer key), use Claude to generate variations, and include a few unexpected cases to test that the system escalates instead of guessing.
 
-## 2026-12-16: Tool descriptions are prompts (applied to my agent)
+## 2026-12-16: Tool descriptions are prompts (applied to my project)
 - When Claude needs something it can't do reliably itself (look up data, do exact math),
   it can request a tool. It only knows about the tool from its schema (name, description,
   inputs). It never sees the code.
 - Claude doesn't run the tool. It sends a request back to my code, my code runs it,
   and I send the result back.
-- A vague description breaks the agent quietly: Claude might pass the wrong date
+- A vague description breaks the system quietly: Claude might pass the wrong date
   (e.g., a W-9 signature date instead of the insurance expiry) or skip the tool and guess.
 - The PM/FDPM owns the description and works with the domain expert (the onboarding
   reviewer) to capture the real business rules, like insurance valid for 60+ days.
 - A tool description is a prompt, so it gets evaluated like one: run the eval set,
   check failures, fix the description, re-run for regressions
-- Next: once the tool is wired into the agent (session 7), add a multi-date test case.
+- - The tool stays in my notebook (I decided not to wire it into the project,
+  which is deliberately a fixed workflow). This applies to a future agent.
 
-## 2026-12-16: Why agents need a turn limit (applied to my agent)
-- Tool-using agents loop until Claude stops asking for tools. I'd cap it
-  at around 5 turns (my agent normally makes ~4 calls per supplier).
+## 2026-12-16: Why agents need a turn limit (applied to my project)
+- - Tool-using agents loop until Claude stops asking for tools. For a future
+  agent, I'd cap it at around 5 turns. (My current project makes a fixed
+  ~4 calls per supplier, one per document, so it doesn't loop.)
 - Cost: every turn is another API call, and since the API is stateless, each
   call resends the whole conversation, so cost increases with each turn.
 - Getting stuck: Claude can get stuck in a loop, for example retrying a tool
@@ -64,9 +66,9 @@
   a human to approve. If a future version could take actions like sending
   emails, no limit could mean a supplier gets spammed with endless emails.
 - Warning sign: hitting the cap means something is wrong with the processing,
-  so the agent stops and routes that supplier to a reviewer.
+  so the system stops and routes that supplier to a reviewer.
 
-  ## 2026-12-16: Setting when a human steps in (applied to my agent)
+## 2026-12-16: Setting when a human steps in (applied to my project)
 - My run_certificate_check tool sends unreadable and expired certificates
   to a human to review. Valid ones need no review.
 - For certificates expiring soon, I as the PM would work with the operator
@@ -79,3 +81,24 @@
 - Tests prove the code applies the thresholds correctly. Whether they're the
   right numbers shows up in use: how often reviewers dismiss alerts, and
   whether any certificates expire unnoticed.
+
+  ## 2026-12-19: Agents vs workflows (applied to my project)
+- Workflow: code fixes the steps and an LLM handles parts of them. Agent: the
+  LLM decides what to do next and which tools to use, looping until done.
+- My project is a workflow, not an agent. It's prompt chaining with gates
+  (extract → check → draft → reviewer decides), with routing done in code
+  through my situation → response table.
+- Gates matter because errors flow downstream: if extraction grabs the wrong
+  date, the checks trust it and a bad supplier could be marked ready (false-ready).
+- My eval metrics line up with the chain: extraction accuracy → extraction step,
+  recall and precision → check step, email quality → draft step, false-ready → whole chain.
+- Code routing is predictable and auditable; LLM routing handles messy inputs
+  but is less predictable. For compliance, code routing is the safer choice.
+- When NOT to use an agent: when the process needs the same steps every time,
+  traceable decisions, and a human approving everything.
+- Where an agent would fit: messy supplier replies, where the path genuinely
+  varies, with a turn limit and reviewer approval.
+- Other patterns that could fit: parallelize the ~4 independent document
+  extractions to cut latency; an evaluator-optimizer loop for email tone.
+- Lesson learned: I originally called this an "agent." Checking it against the
+  definitions made me rename it, and the honest framing is a stronger story.
