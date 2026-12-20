@@ -55,7 +55,7 @@
   which is deliberately a fixed workflow). This applies to a future agent.
 
 ## 2026-12-16: Why agents need a turn limit (applied to my project)
-- - Tool-using agents loop until Claude stops asking for tools. For a future
+- Tool-using agents loop until Claude stops asking for tools. For a future
   agent, I'd cap it at around 5 turns. (My current project makes a fixed
   ~4 calls per supplier, one per document, so it doesn't loop.)
 - Cost: every turn is another API call, and since the API is stateless, each
