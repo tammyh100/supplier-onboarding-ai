@@ -59,13 +59,13 @@ The cost went beyond staff time. While follow-ups dragged on, producers missed
 their certification deadlines and risked being decertified.
 
 Retail supplier onboarding has the same pattern with different paperwork: tax
-forms, insurance certificates and bank letters. This agent checks documents
+forms, insurance certificates and bank letters. This system checks documents
 the moment they arrive, flags what's missing, expired or mismatched, and gives
 the reviewer a ready-to-send follow-up instead of a blank email.
 
 ### 2. User
 The onboarding reviewer on a retailer's vendor compliance team. To trust the
-agent, they need to see *why* it flagged something, in seconds, without
+system, they need to see *why* it flagged something, in seconds, without
 rereading every document. So every finding cites the exact document line it
 came from.
 
@@ -76,7 +76,7 @@ in their inbox. Every missing, expired or mismatched document adds another
 round of emails before onboarding can continue.
 
 I don't have measured times for this process, so a pilot would record a
-baseline before the agent is used, then track:
+baseline before the system is used, then track:
 
 - Reviewer time per supplier
 - Rounds of follow-up per supplier
@@ -88,7 +88,7 @@ Walmart's process has three milestones: registration, profile and agreements,
 and launch prep. This prototype automates the middle one, where the supplier fills
 in profile sections and uploads documents.
 
-The agent loop: **extract fields → run checks → draft emails → reviewer decides**.
+The workflow: **extract fields → run checks → draft emails → reviewer decides**.
 
 | Check | What it does |
 | --- | --- |
@@ -99,7 +99,7 @@ The agent loop: **extract fields → run checks → draft emails → reviewer de
 
 Every finding maps to one defined response:
 
-| Situation | Agent response | Reviewer decides |
+| Situation | System response | Reviewer decides |
 | --- | --- | --- |
 | Document missing | Drafts a request | Approve, edit or discard |
 | Document requested under 7 days ago | No new email | Wait |
@@ -144,7 +144,7 @@ approving every action.
 ### 5. Evals
 Answer key: written by hand in
 [`scripts/generate_data.py`](scripts/generate_data.py) (each supplier's
-`expected_findings`), independently of the agent's code. The data and
+`expected_findings`), independently of the system's code. The data and
 `evals/answer_key.json` are generated automatically on first run.
 
 | Metric | Target |
@@ -206,7 +206,7 @@ API calls per supplier, one per document.
 ### 8. Guardrails
 Enforced in code, each with a test (`tests/test_agent.py`):
 
-- The agent has no approve, reject or send function. Emails are always drafts.
+- The system has no approve, reject or send function. Emails are always drafts.
 - Banking mismatches always escalate to a person.
 - Low-confidence values go to a human, never a guess.
 - AI output must match a schema; invalid output is retried once, then sent to the reviewer.
@@ -217,16 +217,16 @@ Enforced in code, each with a test (`tests/test_agent.py`):
 - Tax IDs and account numbers are masked in reports, the web page and emails.
 
 ### 9. Rollout
-1. **Run it alongside reviewers first.** For a few weeks, the agent reviews
+1. **Run it alongside reviewers first.** For a few weeks, the system reviews
    every supplier but sends nothing, and its findings are compared with what
    reviewers decided.
 2. **Agree on the bar for going further.** False-ready rate stays at 0%,
-   reviewers agree with most of the agent's flags, and review time drops
+   reviewers agree with most of the system's flags, and review time drops
    against the baseline.
-3. **Assisted mode.** Reviewers work from the agent's findings and drafts, and
+3. **Assisted mode.** Reviewers work from the system's findings and drafts, and
    approve every email.
 4. **Watch how often reviewers edit or discard drafts.** A rising rate is an
-   early warning that the agent is drifting.
+   early warning that the system is drifting.
 5. **Keep people in charge of the high-risk calls permanently,** including
    banking mismatches and suspected tampering.
 
@@ -250,7 +250,7 @@ pip install -r requirements.txt
 streamlit run app.py                 # reviewer web page
 PYTHONPATH=src python -m onboarding_agent                         # all suppliers
 PYTHONPATH=src python -m onboarding_agent sunrise-foods           # one full report
-python evals/run_evals.py --name latest                           # score the agent
+python evals/run_evals.py --name latest                           # score the system
 pytest                                                            # tests
 ```
 
@@ -265,7 +265,7 @@ with `python scripts/generate_data.py`.
 app.py                         reviewer web page (Streamlit)
 src/onboarding_agent/
   config.py                    all thresholds in one place
-  agent.py                     the agent loop
+  agent.py                     the review pipeline (fixed steps)
   extract_rules.py             free extraction, with evidence and confidence
   extract_llm.py               AI extraction with schema and evidence checks
   checks.py                    completeness, expiry, consistency, injection scan
