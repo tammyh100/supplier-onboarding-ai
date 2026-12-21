@@ -56,10 +56,52 @@ Every request line now uses the document's full name, exactly as the supplier
 sees it in the portal, and is built from structured values (dates, amounts)
 instead of reworded text. Email quality went to 100%.
 
+## Held-out set (2026-12-20)
+
+8 new suppliers, designed on 2026-12-19 without looking at the code
+(`evals/heldout_scenarios.md`), built by `scripts/generate_heldout.py` and
+scored once:
+
+`python evals/run_evals.py --set heldout --name heldout-rules`
+`python evals/run_evals.py --set heldout --extractor ai --name heldout-haiku`
+
+| Extractor | False-ready | Problems caught | Flag precision | Status accuracy | Extraction |
+| --- | --- | --- | --- | --- | --- |
+| Rules | 0% | 83.3% | 71.4% | 87.5% | 99.1% |
+| Claude Haiku 5.5 | 0% | 100% | 85.7% | 87.5% | 100% |
+
+For comparison, both scored 100% on the 16 tuned suppliers. The drop is the
+gap between "fits the data it was tuned on" and "works on new documents."
+
+**False-ready held at 0% with both extractors.** No problem supplier was
+marked ready. When the system was unsure, it sent the case to a person.
+
+Error analysis:
+
+1. **New certificate layout (scenario 7, rules only).** The certificate showed
+   only "Policy period: 01/15/2026 – 01/15/2027", with no "expiration" label.
+   The rules found no expiry date and gave it 0% confidence, so it went to a
+   human check instead of being guessed. Safe, but it missed that the
+   certificate expires in 39 days. Haiku read the date range correctly and
+   flagged it as expiring soon.
+2. **EIN formatting (scenario 3, both extractors).** The profile had
+   "12345678" and the W-9 had "01-2345678": the same EIN with a dropped
+   leading zero and no hyphen. Both extractors read the values correctly, but
+   the check compares them as-is and flagged a mismatch. This is a missing
+   business rule, not an extraction problem, so a better model can't fix it.
+
+**What this means for the model recommendation:** scenario 7 is exactly the
+case the "rules first, Haiku as fallback" design is for. Rules returned 0%
+confidence, which would trigger the Haiku fallback, and Haiku got it right.
+The EIN issue needs a fix in the checks: normalize EINs (remove hyphens and
+spaces, restore a dropped leading zero) before comparing. That's the next
+version.
+
 ## Limits of these numbers
 
 - **The rules were tuned on the same 16 suppliers they are scored on.** 100% here
-  shows the fixes worked, not that the agent will score 100% on new documents.
+  shows the fixes worked, not that the system will score 100% on new documents.
+  See the held-out results above.
   The next step is a held-out set: new suppliers written without looking at the
   code, scored once.
 - The email checklist is automatic and checks facts and format, not tone. A human
