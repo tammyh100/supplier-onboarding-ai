@@ -101,9 +101,6 @@ version.
 
 - **The rules were tuned on the same 16 suppliers they are scored on.** 100% here
   shows the fixes worked, not that the system will score 100% on new documents.
-  See the held-out results above.
-  The next step is a held-out set: new suppliers written without looking at the
-  code, scored once.
 - The email checklist is automatic and checks facts and format, not tone. A human
   read of the drafts is still worth doing.
 - The AI extractors were scored on 2026-12-07 (`scripts/compare_models.py`):
