@@ -1,4 +1,4 @@
-"""Reviewer web page for the supplier onboarding agent (demo).
+"""Reviewer web page for the AI-assisted supplier onboarding review (demo).
 
   streamlit run app.py
 
@@ -31,9 +31,9 @@ STATUS = {
 }
 SEVERITY = {"high": "🔴 High risk", "action": "🟠 Needs decision", "info": "⚪ Info"}
 RESPONSE = {
-    "draft_email": "Agent drafted an email",
-    "escalate": "Agent escalated (no email)",
-    "human_check": "Agent did not guess: human check",
+    "draft_email": "System drafted an email",
+    "escalate": "Escalated to a person (no email)",
+    "human_check": "System did not guess: human check",
     "none": "No action yet",
 }
 
@@ -74,7 +74,7 @@ with tab_review:
     label, color = STATUS[r["status"]]
     st.header(r["legal_name"])
     st.markdown(f"**Status:** :{color}[{label}] · {r['summary']} · extractor: `{r['extractor']}`")
-    st.info("The agent prepares the case. You make every decision, and nothing is sent from this demo.")
+    st.info("The system prepares the case. You make every decision, and nothing is sent from this demo.")
 
     if not r["findings"]:
         st.success("All checks passed: required documents present, insurance valid, names and numbers consistent.")
@@ -125,7 +125,7 @@ with tab_docs:
 
 # ---------------------------------------------------------------- evals
 with tab_evals:
-    st.subheader("How the agent improved")
+    st.subheader("How the system improved")
     st.caption("16 fictional suppliers scored against a hand-written answer key. See evals/CHANGELOG.md.")
     rows = []
     hist = ROOT / "evals" / "results" / "history.json"

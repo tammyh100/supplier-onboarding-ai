@@ -34,7 +34,7 @@ README's rules, not from the code.
 - Expected findings: none
 
 ## 6. Different entity type (profile vs W-9 only)
-- Situation: Profile says "Acme Foods LLC"; W-9 says "Acme Foods Inc." Bank letter matches the W-9.
+- Situation: Profile says "Acme Foods LLC"; W-9 says "Acme Foods Inc." Bank letter matches the profile (LLC), so only the W-9 differs. (Changed 2026-12-20: with the bank letter saying "Inc.", the banking rule would escalate, testing two problems at once.)
 - Why it's hard: Nearly identical names, but they could be two separate companies.
 - Expected status: action_needed
 - Expected findings: legal name mismatch (entity type) between profile and W-9 → show both values and sources; draft clarification so the profile is corrected

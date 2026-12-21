@@ -30,6 +30,7 @@ from onboarding_agent.agent import ensure_data, make_extractor, review_supplier 
 
 ensure_data()  # generates data/ and the answer key on first run
 KEY = json.loads((ROOT / "evals" / "answer_key.json").read_text())
+DATA_DIR = ROOT / "data" / "suppliers"
 RESULTS = ROOT / "evals" / "results"
 NEEDS_HUMAN = "NEEDS_HUMAN_CHECK"
 
@@ -86,7 +87,14 @@ def email_checklist(email, profile_contacts: list[str], legal_name: str) -> list
     return fails
 
 
-def run(name: str, extractor_mode: str, model: str | None) -> dict:
+def run(name: str, extractor_mode: str, model: str | None, eval_set: str = "tuned") -> dict:
+    global KEY, DATA_DIR
+    if eval_set == "heldout":  # written without looking at the code; see evals/heldout_scenarios.md
+        if not (ROOT / "evals" / "heldout_answer_key.json").exists():
+            import runpy
+            runpy.run_path(str(ROOT / "scripts" / "generate_heldout.py"), run_name="__main__")
+        KEY = json.loads((ROOT / "evals" / "heldout_answer_key.json").read_text())
+        DATA_DIR = ROOT / "heldout" / "suppliers"
     extractor = make_extractor(extractor_mode, model)
     started = time.time()
     rows, tp, fp, fn = [], 0, 0, 0
@@ -98,7 +106,7 @@ def run(name: str, extractor_mode: str, model: str | None) -> dict:
     for i, (sid, want) in enumerate(KEY["suppliers"].items(), 1):
         if extractor:  # AI runs take a while; show progress
             print(f"  [{extractor.model}] {i}/{total} {sid}", file=sys.stderr, flush=True)
-        r = review_supplier(sid, extractor)
+        r = review_supplier(sid, extractor, data_dir=DATA_DIR)
         got_keys = {f.key for f in r.findings}
         want_keys = set(want["expected_findings"])
         hits, false_alarms, missed = got_keys & want_keys, got_keys - want_keys, want_keys - got_keys
@@ -114,7 +122,7 @@ def run(name: str, extractor_mode: str, model: str | None) -> dict:
         ex_ok, ex_total = ex_ok + ok, ex_total + total
 
         from onboarding_agent.agent import load_supplier
-        profile, _ = load_supplier(sid)
+        profile, _ = load_supplier(sid, DATA_DIR)
         contacts = [c["email"] for c in profile["contacts"]]
         email_fails = []
         for e in r.emails:
@@ -138,6 +146,7 @@ def run(name: str, extractor_mode: str, model: str | None) -> dict:
     n = len(KEY["suppliers"])
     result = {
         "name": name,
+        "set": eval_set,
         "extractor": extractor.model if extractor else "rules",
         "suppliers": n,
         "metrics": {
@@ -162,7 +171,7 @@ def run(name: str, extractor_mode: str, model: str | None) -> dict:
 
 def report(res: dict) -> None:
     m = res["metrics"]
-    print(f"\nRun '{res['name']}'  extractor={res['extractor']}  suppliers={res['suppliers']}")
+    print(f"\nRun '{res['name']}'  set={res['set']}  extractor={res['extractor']}  suppliers={res['suppliers']}")
     print(f"  False-ready rate     {m['false_ready_rate_pct']}%   (target 0%)")
     print(f"  Problems caught      {m['recall_pct']}%   (target 95%+)")
     print(f"  Flag precision       {m['precision_pct']}%   (target 90%+)")
@@ -186,5 +195,7 @@ if __name__ == "__main__":
     p.add_argument("--name", default="latest")
     p.add_argument("--extractor", choices=["rules", "ai", "auto"], default="rules")
     p.add_argument("--model")
+    p.add_argument("--set", choices=["tuned", "heldout"], default="tuned",
+                   help="tuned = the 16 suppliers the rules were tuned on; heldout = 8 unseen cases")
     a = p.parse_args()
-    report(run(a.name, a.extractor, a.model))
+    report(run(a.name, a.extractor, a.model, a.set))
