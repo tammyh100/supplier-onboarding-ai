@@ -10,7 +10,7 @@ Built deliberately as a fixed workflow, not an autonomous agent: compliance
 needs the same steps every time, auditable decisions, and a human approving
 everything.
 
-<img width="1047" alt="Reviewer page: Sunrise Foods escalated for a bank account mismatch" src="https://github.com/user-attachments/assets/d552e811-65f1-4bf2-b56b-2ee5b85dae86" />
+<img width="1045" height="540" alt="Screenshot 2026-12-20 at 9 04 01 PM" src="https://github.com/user-attachments/assets/57668804-f727-4d09-9f6d-e1d85e6d4fa1" />
 
 *The reviewer page: a bank account mismatch is escalated with its source line cited, and no email is drafted.*
 
