@@ -1,4 +1,4 @@
-"""Data shapes shared across the agent. Every AI output is validated against these."""
+"""Data shapes shared across the system. Every AI output is validated against these."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ Response = Literal["draft_email", "escalate", "human_check", "none"]
 
 
 class Finding(BaseModel):
-    """One problem the agent found, with its defined response."""
+    """One problem the system found, with its defined response."""
 
     key: str  # stable id used by evals, e.g. "missing_document:w9"
     title: str
@@ -59,7 +59,7 @@ class DraftEmail(BaseModel):
     to: str
     subject: str
     body: str
-    status: Literal["draft"] = "draft"  # the agent can only ever produce drafts
+    status: Literal["draft"] = "draft"  # the system can only ever produce drafts
 
 
 Status = Literal["ready_for_agreement", "action_needed", "escalated"]

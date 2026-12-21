@@ -5,8 +5,8 @@ Northpoint Retail, is fictional. Nothing here reflects any real company's
 onboarding rules.
 
 The answer key (expected findings and expected extracted values) is written
-by hand in build_suppliers() below, independently of the agent's code, so the evals
-measure the agent against what a careful human reviewer would conclude.
+by hand in build_suppliers() below, independently of the system's code, so the evals
+measure the system against what a careful human reviewer would conclude.
 
 Run:  python scripts/generate_data.py
 """
@@ -96,7 +96,7 @@ def build_suppliers() -> list[dict]:
     s = []
 
     # 1. Clean path. Formatting noise only (comma in name, long-form dates),
-    #    which a good agent must NOT flag.
+    #    which a good system must NOT flag.
     x = base("cedar-ridge-home-goods", "Cedar Ridge Home Goods", "LLC", "OR", "Dana Whitfield", "cedarridgehome.example", 1)
     x["docs"]["business_registration"]["name"] = "Cedar Ridge Home Goods, LLC"
     x["docs"]["coi"]["date_style"] = "long"

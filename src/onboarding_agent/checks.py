@@ -129,7 +129,7 @@ def check_completeness(profile: dict, docs: dict[str, ExtractedDocument], review
 
 
 def check_confidence(docs: dict[str, ExtractedDocument]) -> list[Finding]:
-    """Low-confidence fields go to a human. The agent never guesses."""
+    """Low-confidence fields go to a human. The system never guesses."""
     out = []
     for doc_type, doc in docs.items():
         for name, f in doc.fields.items():
@@ -249,7 +249,7 @@ def check_consistency(profile: dict, docs: dict[str, ExtractedDocument]) -> list
                 detail=f"Profile: '{legal}'. Bank letter: '{holder}'. "
                        "Possible payment fraud or wrong entity; no email drafted.",
                 severity="high", response="escalate",
-                reviewer_decides="Escalate to finance. Never resolved by the agent.",
+                reviewer_decides="Escalate to finance. Never resolved by the system.",
                 evidence=_ev(bank, "account_holder"),
             ))
 

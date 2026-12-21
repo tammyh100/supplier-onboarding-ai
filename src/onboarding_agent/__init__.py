@@ -1,1 +1,1 @@
-"""Supplier onboarding review agent (demo). Fictional data only."""
+"""AI-assisted supplier onboarding review (demo). Fictional data only."""

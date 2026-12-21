@@ -1,6 +1,6 @@
-"""The agent loop: extract fields, run checks, draft emails, hand to the reviewer.
+"""The review pipeline (fixed steps): extract fields, run checks, draft emails, hand to the reviewer.
 
-The agent prepares the case. It has no way to approve, reject or send.
+The system prepares the case. It has no way to approve, reject or send.
 """
 
 from __future__ import annotations

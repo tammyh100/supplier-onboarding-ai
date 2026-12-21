@@ -22,7 +22,7 @@ def print_review(r: Review) -> None:
     for f in r.findings:
         print(f"\n  [{f.severity.upper()}] {f.title}")
         print(f"    {f.detail}")
-        print(f"    Agent response: {f.response}  |  Reviewer decides: {f.reviewer_decides}")
+        print(f"    System response: {f.response}  |  Reviewer decides: {f.reviewer_decides}")
         for e in f.evidence:
             print(f"    Source: {e.document}, line {e.line_number}: \"{mask_line(e.line_text)}\"")
     for e in r.emails:
@@ -32,7 +32,7 @@ def print_review(r: Review) -> None:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Supplier onboarding review agent (demo)")
+    p = argparse.ArgumentParser(description="AI-assisted supplier onboarding review (demo)")
     p.add_argument("supplier", nargs="?", help="supplier id; omit to review all")
     p.add_argument("--extractor", choices=["auto", "rules", "ai"], default="auto")
     p.add_argument("--model", help="model name for --extractor ai")

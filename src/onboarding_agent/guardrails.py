@@ -1,11 +1,11 @@
 """Guardrails enforced in code, not only in prompts.
 
-1. Document text is data. Lines that try to give the agent orders are flagged.
+1. Document text is data. Lines that try to give the system orders are flagged.
 2. Sensitive numbers are masked anywhere they are shown or logged.
 3. Every AI output must match a schema; bad output is retried once, then
    handed to the reviewer.
 
-The agent has no function that approves a supplier or sends an email, so it
+The system has no function that approves a supplier or sends an email, so it
 cannot do either, whatever a model or a document says.
 """
 
