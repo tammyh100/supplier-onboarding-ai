@@ -1,7 +1,7 @@
 """Model comparison: run the same evals with a small and a large model.
 
 Needs ANTHROPIC_API_KEY. For the cost column, first fill in
-MODEL_PRICES_PER_MTOK in src/onboarding_agent/config.py from Anthropic's
+MODEL_PRICES_PER_MTOK in src/onboarding_review/config.py from Anthropic's
 current pricing page.
 
   python scripts/compare_models.py
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "evals"))
 
-from onboarding_agent import config  # noqa: E402
+from onboarding_review import config  # noqa: E402
 from run_evals import report, run  # noqa: E402
 
 

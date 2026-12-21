@@ -1,8 +1,8 @@
 """Command line: review one supplier, or all of them.
 
-  python -m onboarding_agent                      # all suppliers, summary table
-  python -m onboarding_agent cedar-ridge-home-goods   # one supplier, full report
-  python -m onboarding_agent --extractor ai       # use Claude for extraction
+  python -m onboarding_review                      # all suppliers, summary table
+  python -m onboarding_review cedar-ridge-home-goods   # one supplier, full report
+  python -m onboarding_review --extractor ai       # use Claude for extraction
 """
 
 from __future__ import annotations

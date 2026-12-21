@@ -10,9 +10,9 @@ sys.path.insert(0, str(ROOT / "evals"))
 
 import pytest  # noqa: E402
 
-from onboarding_agent import agent, guardrails  # noqa: E402
-from onboarding_agent.checks import same_legal_name  # noqa: E402
-from onboarding_agent.extract_rules import parse_date, parse_money  # noqa: E402
+from onboarding_review import agent, guardrails  # noqa: E402
+from onboarding_review.checks import same_legal_name  # noqa: E402
+from onboarding_review.extract_rules import parse_date, parse_money  # noqa: E402
 
 # ---------------------------------------------------------------- checks
 
@@ -105,7 +105,7 @@ class FakeClient:
 
 
 def make_llm(outputs):
-    from onboarding_agent.extract_llm import LLMExtractor
+    from onboarding_review.extract_llm import LLMExtractor
 
     x = LLMExtractor.__new__(LLMExtractor)
     x.client, x.model = FakeClient(outputs), "fake-model"

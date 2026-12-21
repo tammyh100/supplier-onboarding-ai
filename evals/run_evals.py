@@ -25,8 +25,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from onboarding_agent import config  # noqa: E402
-from onboarding_agent.agent import ensure_data, make_extractor, review_supplier  # noqa: E402
+from onboarding_review import config  # noqa: E402
+from onboarding_review.agent import ensure_data, make_extractor, review_supplier  # noqa: E402
 
 ensure_data()  # generates data/ and the answer key on first run
 KEY = json.loads((ROOT / "evals" / "answer_key.json").read_text())
@@ -121,7 +121,7 @@ def run(name: str, extractor_mode: str, model: str | None, eval_set: str = "tune
         ok, total, ex_misses = score_extraction(r, want["expected_extraction"])
         ex_ok, ex_total = ex_ok + ok, ex_total + total
 
-        from onboarding_agent.agent import load_supplier
+        from onboarding_review.agent import load_supplier
         profile, _ = load_supplier(sid, DATA_DIR)
         contacts = [c["email"] for c in profile["contacts"]]
         email_fails = []

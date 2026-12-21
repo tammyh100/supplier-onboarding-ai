@@ -200,7 +200,7 @@ fields. This will show where rules break, whether those failures are caught,
 and when AI extraction adds measurable value.
 
 Costs use Anthropic's list prices as of 2026-12-07 (in
-[`config.py`](src/onboarding_agent/config.py)). Times include about four
+[`config.py`](src/onboarding_review/config.py)). Times include about four
 API calls per supplier, one per document.
 
 ### 8. Guardrails
@@ -248,8 +248,8 @@ portal and ERP integration, access controls, and audit logging.
 pip install -r requirements.txt
 
 streamlit run app.py                 # reviewer web page
-PYTHONPATH=src python -m onboarding_agent                         # all suppliers
-PYTHONPATH=src python -m onboarding_agent sunrise-foods           # one full report
+PYTHONPATH=src python -m onboarding_review                         # all suppliers
+PYTHONPATH=src python -m onboarding_review sunrise-foods           # one full report
 python evals/run_evals.py --name latest                           # score the system
 pytest                                                            # tests
 ```
@@ -263,7 +263,7 @@ with `python scripts/generate_data.py`.
 
 ```
 app.py                         reviewer web page (Streamlit)
-src/onboarding_agent/
+src/onboarding_review/
   config.py                    all thresholds in one place
   agent.py                     the review pipeline (fixed steps)
   extract_rules.py             free extraction, with evidence and confidence

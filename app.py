@@ -18,9 +18,9 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from onboarding_agent import config  # noqa: E402
-from onboarding_agent.agent import list_suppliers, load_supplier, make_extractor, review_supplier  # noqa: E402
-from onboarding_agent.guardrails import mask_line  # noqa: E402
+from onboarding_review import config  # noqa: E402
+from onboarding_review.agent import list_suppliers, load_supplier, make_extractor, review_supplier  # noqa: E402
+from onboarding_review.guardrails import mask_line  # noqa: E402
 
 st.set_page_config(page_title="Supplier onboarding review", layout="wide")
 
